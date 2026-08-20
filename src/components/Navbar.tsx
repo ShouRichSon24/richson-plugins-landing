@@ -18,10 +18,10 @@ import {
 // Z-index discipline (skill §6): navbar = z-40, overlay/modal/drawer = z-50.
 // TODO: href docs/about/help/blog & portal member — halaman di luar scope PRD §6.
 const NAV_LINKS = [
-  { label: "Docs", href: "#" },
-  { label: "About Us", href: "#" },
-  { label: "Help", href: "#" },
-  { label: "Blog", href: "#" },
+  { label: "Docs", href: "/docs" },
+  { label: "About Us", href: "/about" },
+  { label: "Help", href: "/help" },
+  { label: "Blog", href: "/blog" },
 ];
 
 const DROPDOWN_ITEMS = [
@@ -162,14 +162,14 @@ export default function Navbar() {
                 Discord
               </a>
 
-              <a
-                href="#"
-                title="Member portal — page outside this PRD's scope"
-                aria-label="Login / account"
+              <Link
+                href="/login"
+                title="Log in to your member portal"
+                aria-label="Log in / account"
                 className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/80 transition-all duration-500 ease-spring hover:border-mango/60 hover:text-mango"
               >
                 <UserIcon size={18} />
-              </a>
+              </Link>
 
               <button
                 type="button"

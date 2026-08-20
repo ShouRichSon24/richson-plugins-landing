@@ -16,6 +16,11 @@
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+*.log
+
+# local screenshots / build artifacts
+Screenshot *.png
+tsconfig.tsbuildinfo
 
 # env files
 .env*.local

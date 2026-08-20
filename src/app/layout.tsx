@@ -2,12 +2,8 @@ import type { Metadata } from "next";
 import { Archivo_Black, Plus_Jakarta_Sans, Press_Start_2P } from "next/font/google";
 import "./globals.css";
 import { CartProvider } from "@/context/CartContext";
-import Navbar from "@/components/Navbar";
-import Footer from "@/components/Footer";
-import Marquee from "@/components/Marquee";
-import MiniCartDrawer from "@/components/MiniCartDrawer";
 import Analytics from "@/components/Analytics";
-import { MARQUEE_ITEMS } from "@/lib/data";
+import AppShell from "@/components/AppShell";
 
 // F10 — SEO meta tag sesuai brand RichSon.
 const jakarta = Plus_Jakarta_Sans({
@@ -91,17 +87,7 @@ export default function RootLayout({
             aria-hidden="true"
             className="noise-overlay pointer-events-none fixed inset-0 z-30 opacity-[0.05] mix-blend-overlay"
           />
-          {/* Marquee atas halaman — non-sticky, di atas navbar (PRD §5.7) */}
-          <Marquee
-            items={MARQUEE_ITEMS}
-            className="relative border-b border-white/10 bg-ink-950 text-mango"
-          />
-          <Navbar />
-          <main id="main" className="overflow-x-clip">
-            {children}
-          </main>
-          <Footer />
-          <MiniCartDrawer />
+          <AppShell>{children}</AppShell>
         </CartProvider>
       </body>
     </html>

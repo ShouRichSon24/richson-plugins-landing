@@ -1,8 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useState, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import DiagonalBands from "@/components/DiagonalBands";
+import FooterVideo from "@/components/FooterVideo";
 import Marquee from "@/components/Marquee";
 import { SOCIAL_LINKS } from "@/lib/data";
 import { track, trackDiscord } from "@/lib/analytics";
@@ -35,8 +36,8 @@ const FOOTER_LINKS = [
   {
     title: "Support",
     links: [
-      { label: "Docs", href: "#" },
-      { label: "Help / Support", href: "#" },
+      { label: "Docs", href: "/docs" },
+      { label: "Help / Support", href: "/help" },
       { label: "Terms & Conditions", href: "#" },
       { label: "Privacy Policy", href: "#" },
     ],
@@ -44,8 +45,8 @@ const FOOTER_LINKS = [
   {
     title: "Company",
     links: [
-      { label: "About Us", href: "#" },
-      { label: "Blog", href: "#" },
+      { label: "About Us", href: "/about" },
+      { label: "Blog", href: "/blog" },
       { label: "Discord Community", href: SOCIAL_LINKS.discord },
       { label: "Member Portal", href: "#" },
     ],
@@ -53,41 +54,49 @@ const FOOTER_LINKS = [
 ];
 // TODO: link Terms/Privacy/About/Blog/Portal — halaman di luar scope PRD §6.
 
-// Marquee CTA besar (footer-top): pasangan [Button] ✦ Text ✦ berulang,
-// scroll ke kiri. Tombol pill hitam + ikon plus, teks 24–32px gelap kontras.
+// Marquee CTA besar (footer-top): pasangan ✦ [Button] ✦ berulang,
+// scroll ke kiri. Tombol pill hitam + ikon plus (PRD §5.7).
 const FOOTER_CTA = [
   {
     label: "Get Started",
     href: "/#hero",
-    text: "Ready to level up your server?",
     track: () => track("footer_marquee_click", { label: "Get Started" }),
   },
   {
     label: "Join Discord",
     href: SOCIAL_LINKS.discord,
-    text: "2.5K+ servers already trust us",
     track: () => trackDiscord("footer-marquee"),
   },
   {
     label: "Browse Plugins",
     href: "/products",
-    text: "Premium plugins, one-time payment",
     track: () => track("footer_marquee_click", { label: "Browse Plugins" }),
   },
   {
     label: "View Products",
     href: "/products",
-    text: "Lifetime license, free updates forever",
     track: () => track("footer_marquee_click", { label: "View Products" }),
   },
 ];
 
 function FooterCtaSequence() {
-  // Satu rangkaian kalimat yang mengalir: [Button][✦][Text][✦][Button]...
-  // Gap seragam kecil (8px ≈ spasi normal antar kata), ikon bintang kecil,
-  // tanpa ruang kosong antar kelompok — semua elemen menyatu & rapat.
+  // Satu rangkaian kalimat yang mengalir rapat: [Button][✦][Text][✦][Button]...
+  // - TANPA flex gap; tiap elemen memakai margin simetris mx-1 (4px kiri+kanan)
+  //   => jarak antar elemen = 8px di SEMUA titik, termasuk titik sambungan
+  //   antara salinan ke-1 & ke-2 (seam) saat Marquee menduplikasi children
+  //   untuk translateX(-50%) — ritme loop konsisten tanpa lubang/nempel.
+  // - Ukuran font & tombol diperkecil agar proporsional rapat seperti marquee lain.
   const items: ReactNode[] = [];
   FOOTER_CTA.forEach((c) => {
+    items.push(
+      <span
+        key={`${c.label}-sep`}
+        aria-hidden="true"
+        className="mx-2 shrink-0 text-[45px] leading-none text-plum"
+      >
+        ✦
+      </span>,
+    );
     items.push(
       <a
         key={`${c.label}-btn`}
@@ -95,84 +104,14 @@ function FooterCtaSequence() {
         onClick={c.track}
         target={c.href.startsWith("http") ? "_blank" : undefined}
         rel={c.href.startsWith("http") ? "noopener noreferrer" : undefined}
-        className="inline-flex shrink-0 items-center gap-2 rounded-full bg-ink-950 px-7 py-3.5 text-lg font-bold text-white transition-colors duration-300 ease-spring hover:bg-plum md:px-8 md:py-4 md:text-xl"
+        className="mx-2 inline-flex shrink-0 items-center gap-3 rounded-full bg-ink-950 px-12 py-5 text-[35px] font-bold leading-none text-white transition-colors duration-300 ease-spring hover:bg-plum md:px-14 md:py-6 md:text-[40px]"
       >
-        <PlusIcon size={20} />
+        <PlusIcon size={34} />
         {c.label}
       </a>,
     );
-    items.push(
-      <span
-        key={`${c.label}-sep1`}
-        aria-hidden="true"
-        className="shrink-0 text-xl text-plum"
-      >
-        ✦
-      </span>,
-    );
-    items.push(
-      <span
-        key={`${c.label}-text`}
-        className="shrink-0 whitespace-nowrap text-4xl font-normal text-ink-950 md:text-[2.75rem]"
-      >
-        {c.text}
-      </span>,
-    );
-    items.push(
-      <span
-        key={`${c.label}-sep2`}
-        aria-hidden="true"
-        className="shrink-0 text-xl text-plum"
-      >
-        ✦
-      </span>,
-    );
   });
-  return <span className="flex shrink-0 items-center gap-1">{items}</span>;
-}
-
-function FooterVideo() {
-  const [reduced, setReduced] = useState(false);
-
-  useEffect(() => {
-    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReduced(mq.matches);
-    const onChange = (e: MediaQueryListEvent) => setReduced(e.matches);
-    mq.addEventListener("change", onChange);
-    return () => mq.removeEventListener("change", onChange);
-  }, []);
-
-  // F11: fallback poster + static frame when prefers-reduced-motion.
-  // Decorative brand companion: circle video below the brand text.
-  return (
-    <div aria-hidden="true" className="relative opacity-90">
-      <div className="h-32 w-32 md:h-40 md:w-40 lg:h-44 lg:w-44">
-        {reduced ? (
-          <Image
-            src="/poster_footer.svg"
-            alt=""
-            width={800}
-            height={800}
-            className="h-full w-full rounded-full object-cover"
-            unoptimized
-          />
-        ) : (
-          <video
-            autoPlay
-            loop
-            muted
-            playsInline
-            preload="metadata"
-            poster="/poster_footer.svg"
-            tabIndex={-1}
-            className="h-full w-full rounded-full object-cover"
-          >
-            <source src="/vid_footer.mp4" type="video/mp4" />
-          </video>
-        )}
-      </div>
-    </div>
-  );
+  return <span className="flex shrink-0 items-center">{items}</span>;
 }
 
 export default function Footer() {
@@ -216,7 +155,7 @@ export default function Footer() {
 
               {/* Video bulat sebagai pendamping brand */}
               <div className="mt-9">
-                <FooterVideo />
+                <FooterVideo className="relative h-32 w-32 md:h-40 md:w-40 lg:h-44 lg:w-44" />
               </div>
 
               {/* Social icons — di bawah kolom kiri, berjajar rapi */}

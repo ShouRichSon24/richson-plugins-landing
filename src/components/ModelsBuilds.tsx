@@ -91,7 +91,7 @@ function ModelCard({ product }: { product: Product }) {
 }
 
 // ----- Build detail modal (§7.7) — pilihan Stable/Dev + info lisensi -----
-function BuildModal({
+export function BuildModal({
   product,
   onClose,
 }: {

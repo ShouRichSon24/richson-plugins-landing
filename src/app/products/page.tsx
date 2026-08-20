@@ -1,6 +1,4 @@
-import FeaturedProducts from "@/components/FeaturedProducts";
-import AddonsGrid from "@/components/AddonsGrid";
-import { ModelsGrid, BuildsGrid } from "@/components/ModelsBuilds";
+import ProductCatalog from "@/components/ProductCatalog";
 
 export const metadata = {
   title: "All Products — RichSon Plugins",
@@ -8,9 +6,9 @@ export const metadata = {
     "Browse every plugin, addon, model, and build from RichSon Plugins.",
 };
 
-// /products — beyond this PRD's scope (§6), prepared as a full catalog page
-// so the Hero CTA "Browse All Products" (F2) & navbar dropdown (F1) have a
-// destination. Placeholder data (§12.1 & CMS).
+// /products — katalog terfilter: sidebar filter (ProductSidebar) + grid hasil
+// filter (ProductCatalog). Komponen grid rich (FeaturedProducts/Addons/Models/
+// Builds) tetap dipakai di homepage (src/app/page.tsx).
 export default function ProductsPage() {
   return (
     <>
@@ -23,16 +21,14 @@ export default function ProductsPage() {
             All Products
           </h1>
           <p className="mt-4 max-w-xl text-white/50">
-            Core plugins for direct purchase; addons, models &amp; builds for
-            multi-item cart checkout.
+            Filter by category, price, tags, and Minecraft version. Core plugins
+            purchase directly; addons, models &amp; builds go through cart
+            checkout.
           </p>
         </div>
       </section>
 
-      <FeaturedProducts />
-      <AddonsGrid />
-      <ModelsGrid />
-      <BuildsGrid />
+      <ProductCatalog />
     </>
   );
 }
